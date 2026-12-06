@@ -7,8 +7,8 @@ public class BotonRitmo : MonoBehaviour
     public Color colorPresionado = new Color(0.5f, 0.5f, 0.5f, 1f);
     private Color colorOriginal;
 
-    public float ventanaPerfect = 0.08f;
-    public float ventanaGreat = 0.18f;
+    public float ventanaPerfect = 0.10f;
+    public float ventanaGreat = 0.28f;
 
     private bool puedePresionar = false;
     private NoteObject notaActual;
@@ -16,39 +16,62 @@ public class BotonRitmo : MonoBehaviour
     void Start()
     {
         sr = GetComponent<SpriteRenderer>();
-        colorOriginal = sr.color;
+        if (sr != null)
+        {
+            colorOriginal = sr.color;
+        }
     }
 
     void Update()
     {
         if (Input.GetKeyDown(teclaAsignada))
         {
-            sr.color = colorPresionado;
+            if (sr != null) sr.color = colorPresionado;
 
             if (puedePresionar && notaActual != null && notaActual.tipo != TipoNota.ParryFever)
             {
-                EvaluarTiempo(false);
+                if (notaActual.conductor != null && !notaActual.conductor.isPaused)
+                {
+                    EvaluarTiempo(false);
+                }
             }
         }
 
         if (Input.GetKeyUp(teclaAsignada))
         {
-            sr.color = colorOriginal;
+            if (sr != null) sr.color = colorOriginal;
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
         {
             if (puedePresionar && notaActual != null && notaActual.tipo == TipoNota.ParryFever)
             {
-                EvaluarTiempo(true);
+                if (notaActual.conductor != null && !notaActual.conductor.isPaused)
+                {
+                    EvaluarTiempo(true);
+                }
             }
         }
     }
 
     void EvaluarTiempo(bool esParry)
     {
+        if (notaActual == null || notaActual.conductor == null) return;
+
         Conductor cond = notaActual.conductor;
-        float tiempoExactoNota = notaActual.beatOfThisNote * cond.secPerBeat;
+        NoteObject objetivo = notaActual;
+
+        if (objetivo.tipo == TipoNota.NotaFalsaDron)
+        {
+            objetivo.fueGolpeada = true;
+            puedePresionar = false;
+            notaActual = null;
+            cond.ExplotarDronUndefeatable();
+            Destroy(objetivo.gameObject);
+            return;
+        }
+
+        float tiempoExactoNota = objetivo.beatOfThisNote * cond.secPerBeat;
         float diferenciaTiempo = Mathf.Abs(cond.songPosition - tiempoExactoNota);
 
         if (diferenciaTiempo <= ventanaGreat)
@@ -62,47 +85,47 @@ public class BotonRitmo : MonoBehaviour
                 puntos = 250;
             }
 
-            notaActual.golpesRestantes--;
+            objetivo.golpesRestantes--;
 
-            if (notaActual.golpesRestantes > 0)
+            if (objetivo.golpesRestantes > 0)
             {
-                if (notaActual.tipo == TipoNota.CambioCarril)
+                if (objetivo.tipo == TipoNota.CambioCarril)
                 {
-                    int nuevoCarril = (notaActual.carrilActual + 1) % cond.hitZones.Length;
-                    notaActual.ActivarRebote(nuevoCarril, 2f, 0.35f);
+                    int nuevoCarril = (objetivo.carrilActual + 1) % cond.hitZones.Length;
+                    objetivo.ActivarRebote(nuevoCarril, 2f, 0.35f);
+                    cond.SumarPuntos(calificacion, puntos);
+                    puedePresionar = false;
+                    notaActual = null;
                 }
-                else if (notaActual.tipo == TipoNota.DobleGolpe)
+                else if (objetivo.tipo == TipoNota.DobleGolpe)
                 {
-                    notaActual.ActivarRebote(notaActual.carrilActual, 1f, 0.6f);
+                    objetivo.RecibirPrimerGolpe();
+                    cond.SumarPuntos(calificacion, puntos);
                 }
-
-                cond.SumarPuntos(calificacion, puntos);
-                puedePresionar = false;
-                notaActual = null;
             }
             else
             {
-                notaActual.fueGolpeada = true;
+                objetivo.fueGolpeada = true;
                 cond.SumarPuntos(calificacion, puntos);
-                Destroy(notaActual.gameObject);
                 puedePresionar = false;
                 notaActual = null;
+                Destroy(objetivo.gameObject);
             }
         }
         else
         {
-            notaActual.fueGolpeada = true;
-            cond.RegistrarMiss();
-            Destroy(notaActual.gameObject);
+            objetivo.fueGolpeada = true;
             puedePresionar = false;
             notaActual = null;
+            cond.RegistrarMiss();
+            Destroy(objetivo.gameObject);
         }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         NoteObject notaEntrante = collision.GetComponent<NoteObject>();
-        if (notaEntrante != null)
+        if (notaEntrante != null && !notaEntrante.fueGolpeada)
         {
             puedePresionar = true;
             notaActual = notaEntrante;
@@ -114,11 +137,6 @@ public class BotonRitmo : MonoBehaviour
         NoteObject notaSaliente = collision.GetComponent<NoteObject>();
         if (notaSaliente != null)
         {
-            if (!notaSaliente.fueGolpeada && notaSaliente.conductor.songPositionInBeats > notaSaliente.beatOfThisNote)
-            {
-                notaSaliente.conductor.RegistrarMiss();
-            }
-
             if (notaActual == notaSaliente)
             {
                 puedePresionar = false;

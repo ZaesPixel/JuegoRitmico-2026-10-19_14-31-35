@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.84219, y: 0, z: 72.28279}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.61106724, y: 0.61106724, z: 0.61106724}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 3829708056758420443, guid: 720dc1a44f0455e438a245a5b8a5f410, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -111,13 +111,17 @@ MonoBehaviour:
   startPos: {x: 0, y: 0, z: 0}
   endPos: {x: 0, y: 0, z: 0}
   fueGolpeada: 0
+  prefabEfectoGolpe: {fileID: 0}
   tipo: 0
   carrilActual: 0
   golpesRestantes: 1
+  escalaInicial: 0.15
   spriteNormal: {fileID: 0}
   spriteCambioCarril: {fileID: 0}
   spriteDobleGolpe: {fileID: 0}
   spriteParryFever: {fileID: 0}
+  spriteCongelada: {fileID: 0}
+  spriteFalsaDron: {fileID: 0}
 --- !u!61 &-777778455741725935
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -156,13 +160,13 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2.76, y: 2.11}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 2.41, y: 2.02}
   m_EdgeRadius: 0
 --- !u!50 &-6673225508338388564
 Rigidbody2D:

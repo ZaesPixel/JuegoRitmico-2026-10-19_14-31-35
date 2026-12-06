@@ -1,0 +1,98 @@
+osu file format v14
+
+[General]
+AudioFilename: audio.mp3
+AudioLeadIn: 0
+PreviewTime: -1
+Countdown: 0
+SampleSet: Soft
+StackLeniency: 0.7
+Mode: 3
+LetterboxInBreaks: 0
+CountdownOffset: 3
+SpecialStyle: 0
+WidescreenStoryboard: 1
+
+[Editor]
+DistanceSpacing: 0.8
+BeatDivisor: 2
+GridSize: 32
+TimelineZoom: 1
+
+[Metadata]
+Title:Tutorial
+TitleUnicode:Tutorial
+Artist:Kawai Sprite / CG5
+ArtistUnicode:Kawai Sprite / CG5
+Creator:PSI Pikachu
+Version:Mania Chart
+Source:Friday Night Funkin' CG5 Edition
+Tags:tutorial friday night funkin cg5 edition mod or3o remix
+BeatmapID:2851019
+BeatmapSetID:1379763
+
+[Difficulty]
+HPDrainRate:3
+CircleSize:4
+OverallDifficulty:1
+ApproachRate:3
+SliderMultiplier:1.4
+SliderTickRate:1
+
+[Events]
+//Background and Video events
+0,0,"Studio.png",0,0
+//Break Periods
+2,18203,22561
+2,27801,32159
+2,37399,41758
+//Storyboard Layer 0 (Background)
+//Storyboard Layer 1 (Fail)
+//Storyboard Layer 2 (Pass)
+//Storyboard Layer 3 (Foreground)
+//Storyboard Layer 4 (Overlay)
+//Storyboard Sound Samples
+
+[TimingPoints]
+6.68553788786479,599.880023995201,4,2,0,100,1,0
+
+
+[Colours]
+Combo1 : 180,183,233
+Combo2 : 255,62,171
+Combo3 : 255,179,222
+Combo4 : 57,65,190
+
+[HitObjects]
+64,192,14403,5,0,0:0:0:0:
+448,192,15603,1,0,0:0:0:0:
+64,192,16803,1,0,0:0:0:0:
+448,192,18003,1,0,0:0:0:0:
+320,192,24001,5,0,0:0:0:0:
+192,192,25201,1,0,0:0:0:0:
+320,192,26401,1,0,0:0:0:0:
+192,192,27601,1,0,0:0:0:0:
+64,192,33599,5,0,0:0:0:0:
+320,192,34799,1,0,0:0:0:0:
+192,192,35999,1,0,0:0:0:0:
+448,192,37199,1,0,0:0:0:0:
+192,192,43198,5,0,0:0:0:0:
+192,192,43797,1,0,0:0:0:0:
+320,192,44397,1,0,0:0:0:0:
+192,192,45597,1,0,0:0:0:0:
+192,192,46197,1,0,0:0:0:0:
+448,192,46797,1,0,0:0:0:0:
+192,192,50396,1,0,0:0:0:0:
+320,192,50696,1,0,0:0:0:0:
+448,192,50996,1,0,0:0:0:0:
+320,192,51296,1,0,0:0:0:0:
+448,192,52196,1,0,0:0:0:0:
+448,192,52796,1,0,0:0:0:0:
+192,192,53396,1,0,0:0:0:0:
+64,192,53995,1,0,0:0:0:0:
+192,192,54595,1,0,0:0:0:0:
+320,192,55195,1,0,0:0:0:0:
+448,192,55795,1,0,0:0:0:0:
+64,192,56395,1,0,0:0:0:0:
+320,192,56995,1,0,0:0:0:0:
+192,192,57595,128,0,58195:0:0:0:0:

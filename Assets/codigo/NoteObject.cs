@@ -5,7 +5,9 @@ public enum TipoNota
     Normal,
     CambioCarril,
     DobleGolpe,
-    ParryFever
+    ParryFever,
+    NotaCongelada,
+    NotaFalsaDron
 }
 
 public class NoteObject : MonoBehaviour
@@ -15,15 +17,24 @@ public class NoteObject : MonoBehaviour
     public Vector3 startPos;
     public Vector3 endPos;
     public bool fueGolpeada = false;
+    private bool missRegistrado = false;
+
+    public GameObject prefabEfectoGolpe;
 
     public TipoNota tipo = TipoNota.Normal;
     public int carrilActual;
     public int golpesRestantes = 1;
 
+    public float escalaInicial = 0.15f;
+    private Vector3 escalaOriginal;
+    private float escalaCumbre = 1f;
+
     public Sprite spriteNormal;
     public Sprite spriteCambioCarril;
     public Sprite spriteDobleGolpe;
     public Sprite spriteParryFever;
+    public Sprite spriteCongelada;
+    public Sprite spriteFalsaDron;
 
     private bool enRebote = false;
     private float beatInicioRebote;
@@ -32,12 +43,23 @@ public class NoteObject : MonoBehaviour
     private Vector3 posCumbre;
     private SpriteRenderer sr;
 
+    private bool yaSeCongelo = false;
+    private bool estaCongelada = false;
+    private float tiempoFinCongelacion = 0f;
+    private float beatCongelado = 0f;
+    private float beatsDespuesDeCongelar = 0f;
+
     public void Initialize(float beat, Conductor cond, int lane, TipoNota tipoInicial)
     {
         beatOfThisNote = beat;
         conductor = cond;
         carrilActual = lane;
         tipo = tipoInicial;
+        fueGolpeada = false;
+        missRegistrado = false;
+
+        escalaOriginal = transform.localScale;
+        transform.localScale = escalaOriginal * escalaInicial;
 
         startPos = cond.spawnPoints[lane].position;
         endPos = cond.hitZones[lane].position;
@@ -49,10 +71,17 @@ public class NoteObject : MonoBehaviour
         ActualizarFigura();
     }
 
+    public void RecibirPrimerGolpe()
+    {
+        tipo = TipoNota.Normal;
+        ActualizarFigura();
+    }
+
     public void ActivarRebote(int nuevoCarril, float beatsExtra, float alturaRetorno)
     {
         enRebote = true;
         fueGolpeada = false;
+        missRegistrado = false;
         beatInicioRebote = conductor.songPositionInBeats;
         duracionReboteBeats = beatsExtra;
         beatOfThisNote = beatInicioRebote + beatsExtra;
@@ -62,9 +91,17 @@ public class NoteObject : MonoBehaviour
         startPos = conductor.spawnPoints[nuevoCarril].position;
         endPos = conductor.hitZones[nuevoCarril].position;
         posCumbre = Vector3.Lerp(startPos, endPos, alturaRetorno);
+        escalaCumbre = Mathf.Lerp(escalaInicial, 1f, Mathf.Clamp01(alturaRetorno));
 
         tipo = TipoNota.Normal;
         ActualizarFigura();
+    }
+
+    void NotificarMissUnaVez()
+    {
+        if (missRegistrado || fueGolpeada || tipo == TipoNota.NotaFalsaDron || conductor == null) return;
+        missRegistrado = true;
+        conductor.RegistrarMiss();
     }
 
     void ActualizarFigura()
@@ -79,29 +116,57 @@ public class NoteObject : MonoBehaviour
                 break;
             case TipoNota.CambioCarril:
                 if (spriteCambioCarril != null) sr.sprite = spriteCambioCarril;
-                sr.color = Color.magenta;
+                sr.color = spriteCambioCarril != null ? Color.white : Color.magenta;
                 break;
             case TipoNota.DobleGolpe:
                 if (spriteDobleGolpe != null) sr.sprite = spriteDobleGolpe;
-                sr.color = new Color(0.2f, 0.6f, 1f);
+                sr.color = spriteDobleGolpe != null ? Color.white : new Color(0.2f, 0.6f, 1f);
                 break;
             case TipoNota.ParryFever:
                 if (spriteParryFever != null) sr.sprite = spriteParryFever;
-                sr.color = Color.yellow;
+                sr.color = spriteParryFever != null ? Color.white : Color.yellow;
                 break;
+            case TipoNota.NotaCongelada:
+                if (spriteCongelada != null) sr.sprite = spriteCongelada;
+                sr.color = spriteCongelada != null ? Color.white : new Color(0.5f, 0.95f, 1f);
+                break;
+            case TipoNota.NotaFalsaDron:
+                if (spriteFalsaDron != null) sr.sprite = spriteFalsaDron;
+                sr.color = spriteFalsaDron != null ? Color.white : new Color(1f, 0.25f, 0.25f);
+                break;
+        }
+    }
+    public void ReproducirEfectoGolpe()
+    {
+        if (prefabEfectoGolpe != null)
+        {
+            GameObject efecto = Instantiate(prefabEfectoGolpe, transform.position, transform.rotation);
+            efecto.transform.localScale = transform.localScale;
         }
     }
 
     void Update()
     {
+        if (conductor == null || conductor.isPaused) return;
+
+        if (tipo == TipoNota.NotaCongelada && !enRebote)
+        {
+            ActualizarNotaCongelada();
+            return;
+        }
+
         if (!enRebote)
         {
             float beatsFromHit = beatOfThisNote - conductor.songPositionInBeats;
             float interpolation = 1f - (beatsFromHit / conductor.beatsAdvance);
             transform.position = Vector3.LerpUnclamped(startPos, endPos, interpolation);
 
+            float factorEscala = Mathf.Lerp(escalaInicial, 1f, Mathf.Clamp01(interpolation));
+            transform.localScale = escalaOriginal * factorEscala;
+
             if (interpolation > 1.2f)
             {
+                NotificarMissUnaVez();
                 Destroy(gameObject);
             }
         }
@@ -111,17 +176,73 @@ public class NoteObject : MonoBehaviour
 
             if (progreso < 0.5f)
             {
-                transform.position = Vector3.Lerp(posImpacto, posCumbre, progreso * 2f);
+                float tSubida = progreso * 2f;
+                transform.position = Vector3.Lerp(posImpacto, posCumbre, tSubida);
+                float factorEscala = Mathf.Lerp(1f, escalaCumbre, tSubida);
+                transform.localScale = escalaOriginal * factorEscala;
             }
             else
             {
-                transform.position = Vector3.LerpUnclamped(posCumbre, endPos, (progreso - 0.5f) * 2f);
+                float tBajada = (progreso - 0.5f) * 2f;
+                transform.position = Vector3.LerpUnclamped(posCumbre, endPos, tBajada);
+                float factorEscala = Mathf.Lerp(escalaCumbre, 1f, Mathf.Clamp01(tBajada));
+                transform.localScale = escalaOriginal * factorEscala;
             }
 
             if (progreso > 1.2f)
             {
+                NotificarMissUnaVez();
                 Destroy(gameObject);
             }
+        }
+    }
+
+    void ActualizarNotaCongelada()
+    {
+        float beatsFromHit = beatOfThisNote - conductor.songPositionInBeats;
+        float interpolationBase = 1f - (beatsFromHit / conductor.beatsAdvance);
+
+        if (!yaSeCongelo && interpolationBase >= conductor.progresoCongelacionMarlena)
+        {
+            yaSeCongelo = true;
+            estaCongelada = true;
+            tiempoFinCongelacion = Time.time + conductor.duracionCongelacionMarlena;
+            beatCongelado = conductor.songPositionInBeats;
+            beatsDespuesDeCongelar = beatOfThisNote - beatCongelado;
+            if (sr != null) sr.color = Color.white;
+        }
+
+        if (estaCongelada)
+        {
+            if (Time.time >= tiempoFinCongelacion)
+            {
+                estaCongelada = false;
+                if (sr != null) sr.color = new Color(0.2f, 0.8f, 1f);
+            }
+            return;
+        }
+
+        float interpolationFinal = interpolationBase;
+        if (yaSeCongelo)
+        {
+            float progresoInicial = conductor.progresoCongelacionMarlena;
+            float tRestante = Mathf.Clamp01((conductor.songPositionInBeats - beatCongelado) / Mathf.Max(0.05f, beatsDespuesDeCongelar));
+            interpolationFinal = Mathf.LerpUnclamped(progresoInicial, 1f, tRestante);
+            if (conductor.songPositionInBeats > beatOfThisNote)
+            {
+                float extra = (conductor.songPositionInBeats - beatOfThisNote) / Mathf.Max(0.05f, beatsDespuesDeCongelar);
+                interpolationFinal = 1f + extra;
+            }
+        }
+
+        transform.position = Vector3.LerpUnclamped(startPos, endPos, interpolationFinal);
+        float factorEscala = Mathf.Lerp(escalaInicial, 1f, Mathf.Clamp01(interpolationFinal));
+        transform.localScale = escalaOriginal * factorEscala;
+
+        if (interpolationFinal > 1.2f)
+        {
+            NotificarMissUnaVez();
+            Destroy(gameObject);
         }
     }
 }
