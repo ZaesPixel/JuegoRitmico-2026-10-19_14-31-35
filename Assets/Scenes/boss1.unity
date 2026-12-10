@@ -1697,6 +1697,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotonRitmo
   teclaAsignada: 276
+  prefabRupturaNormal: {fileID: 8642725119590150876, guid: c868c875e7fd70e47b03db55c0332ce2, type: 3}
+  prefabRupturaCambioCarril: {fileID: 1244750038639440407, guid: 3eb2b62276e8fa34e8d8374b62d10931, type: 3}
+  prefabRupturaDobleGolpe: {fileID: 6320039354502426896, guid: 0e25d58ce2f7b4d4fa02a6f48844c131, type: 3}
+  prefabRupturaDobleGolpeSegundo: {fileID: 6600369070154058040, guid: e04a5dbee7461c84ca9288bf45bc16f9, type: 3}
+  prefabRupturaParryFever: {fileID: 0}
   colorPresionado: {r: 0.6431373, g: 0.81568635, b: 0.19607845, a: 1}
   ventanaPerfect: 0.08
   ventanaGreat: 0.18
@@ -3611,6 +3616,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotonRitmo
   teclaAsignada: 273
+  prefabRupturaNormal: {fileID: 8642725119590150876, guid: c868c875e7fd70e47b03db55c0332ce2, type: 3}
+  prefabRupturaCambioCarril: {fileID: 1244750038639440407, guid: 3eb2b62276e8fa34e8d8374b62d10931, type: 3}
+  prefabRupturaDobleGolpe: {fileID: 6320039354502426896, guid: 0e25d58ce2f7b4d4fa02a6f48844c131, type: 3}
+  prefabRupturaDobleGolpeSegundo: {fileID: 6600369070154058040, guid: e04a5dbee7461c84ca9288bf45bc16f9, type: 3}
+  prefabRupturaParryFever: {fileID: 0}
   colorPresionado: {r: 0.7725491, g: 0.33333334, b: 0.22352943, a: 1}
   ventanaPerfect: 0.08
   ventanaGreat: 0.18
@@ -4437,6 +4447,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotonRitmo
   teclaAsignada: 275
+  prefabRupturaNormal: {fileID: 8642725119590150876, guid: c868c875e7fd70e47b03db55c0332ce2, type: 3}
+  prefabRupturaCambioCarril: {fileID: 1244750038639440407, guid: 3eb2b62276e8fa34e8d8374b62d10931, type: 3}
+  prefabRupturaDobleGolpe: {fileID: 6320039354502426896, guid: 0e25d58ce2f7b4d4fa02a6f48844c131, type: 3}
+  prefabRupturaDobleGolpeSegundo: {fileID: 6600369070154058040, guid: e04a5dbee7461c84ca9288bf45bc16f9, type: 3}
+  prefabRupturaParryFever: {fileID: 0}
   colorPresionado: {r: 0.8196079, g: 0.3921569, b: 0.6509804, a: 1}
   ventanaPerfect: 0.08
   ventanaGreat: 0.18

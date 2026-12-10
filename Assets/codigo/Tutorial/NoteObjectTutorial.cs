@@ -9,6 +9,7 @@ public class NoteObjectTutorial : MonoBehaviour
     public bool fueGolpeada = false;
 
     public TipoNota tipo = TipoNota.Normal;
+    public TipoNota tipoOriginal = TipoNota.Normal;
     public int carrilActual;
     public int golpesRestantes = 1;
 
@@ -18,6 +19,7 @@ public class NoteObjectTutorial : MonoBehaviour
     public Sprite spriteParryFever;
 
     public float escalaInicial = 0.15f;
+    public float offsetVerticalRobots = 0.35f;
     private Vector3 escalaOriginal;
 
     private bool enRebote = false;
@@ -27,12 +29,29 @@ public class NoteObjectTutorial : MonoBehaviour
     private Vector3 posCumbre;
     private SpriteRenderer sr;
 
+    public Vector3 PosicionRobotSuperior
+    {
+        get
+        {
+            return transform.position + Vector3.up * offsetVerticalRobots;
+        }
+    }
+
+    public Vector3 PosicionRobotInferior
+    {
+        get
+        {
+            return transform.position;
+        }
+    }
+
     public void Initialize(float beat, ConductorTutorial cond, int lane, TipoNota tipoInicial)
     {
         beatOfThisNote = beat;
         conductor = cond;
         carrilActual = lane;
         tipo = tipoInicial;
+        tipoOriginal = tipoInicial;
 
         escalaOriginal = transform.localScale;
         transform.localScale = escalaOriginal * escalaInicial;
@@ -55,6 +74,11 @@ public class NoteObjectTutorial : MonoBehaviour
 
     public void ActivarRebote(int nuevoCarril, float beatsExtra, float alturaRetorno)
     {
+        if (conductor == null)
+        {
+            return;
+        }
+
         enRebote = true;
         fueGolpeada = false;
         beatInicioRebote = conductor.songPositionInBeats;
@@ -75,29 +99,32 @@ public class NoteObjectTutorial : MonoBehaviour
     {
         if (sr == null) return;
 
+        sr.color = Color.white;
+
         switch (tipo)
         {
             case TipoNota.Normal:
                 if (spriteNormal != null) sr.sprite = spriteNormal;
-                sr.color = Color.white;
                 break;
             case TipoNota.CambioCarril:
                 if (spriteCambioCarril != null) sr.sprite = spriteCambioCarril;
-                sr.color = Color.magenta;
                 break;
             case TipoNota.DobleGolpe:
                 if (spriteDobleGolpe != null) sr.sprite = spriteDobleGolpe;
-                sr.color = new Color(0.2f, 0.6f, 1f);
                 break;
             case TipoNota.ParryFever:
                 if (spriteParryFever != null) sr.sprite = spriteParryFever;
-                sr.color = Color.yellow;
                 break;
         }
     }
 
     void Update()
     {
+        if (conductor == null)
+        {
+            return;
+        }
+
         if (!enRebote)
         {
             float beatsFromHit = beatOfThisNote - conductor.songPositionInBeats;

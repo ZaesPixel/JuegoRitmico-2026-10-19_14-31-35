@@ -22,10 +22,12 @@ public class NoteObject : MonoBehaviour
     public GameObject prefabEfectoGolpe;
 
     public TipoNota tipo = TipoNota.Normal;
+    public TipoNota tipoOriginal = TipoNota.Normal;
     public int carrilActual;
     public int golpesRestantes = 1;
 
     public float escalaInicial = 0.15f;
+    public float offsetVerticalRobots = 0.35f;
     private Vector3 escalaOriginal;
     private float escalaCumbre = 1f;
 
@@ -49,21 +51,42 @@ public class NoteObject : MonoBehaviour
     private float beatCongelado = 0f;
     private float beatsDespuesDeCongelar = 0f;
 
+    public Vector3 PosicionRobotSuperior
+    {
+        get
+        {
+            return transform.position + Vector3.up * offsetVerticalRobots;
+        }
+    }
+
+    public Vector3 PosicionRobotInferior
+    {
+        get
+        {
+            return transform.position;
+        }
+    }
+
     public void Initialize(float beat, Conductor cond, int lane, TipoNota tipoInicial)
     {
         beatOfThisNote = beat;
         conductor = cond;
         carrilActual = lane;
         tipo = tipoInicial;
+        tipoOriginal = tipoInicial;
         fueGolpeada = false;
         missRegistrado = false;
 
         escalaOriginal = transform.localScale;
         transform.localScale = escalaOriginal * escalaInicial;
 
-        startPos = cond.spawnPoints[lane].position;
-        endPos = cond.hitZones[lane].position;
-        transform.position = startPos;
+        if (cond != null && cond.spawnPoints != null && cond.hitZones != null &&
+            lane >= 0 && lane < cond.spawnPoints.Length && lane < cond.hitZones.Length)
+        {
+            startPos = cond.spawnPoints[lane].position;
+            endPos = cond.hitZones[lane].position;
+            transform.position = startPos;
+        }
 
         golpesRestantes = (tipo == TipoNota.CambioCarril || tipo == TipoNota.DobleGolpe) ? 2 : 1;
 
@@ -79,6 +102,16 @@ public class NoteObject : MonoBehaviour
 
     public void ActivarRebote(int nuevoCarril, float beatsExtra, float alturaRetorno)
     {
+        if (conductor == null || conductor.spawnPoints == null || conductor.hitZones == null)
+        {
+            return;
+        }
+
+        if (nuevoCarril < 0 || nuevoCarril >= conductor.spawnPoints.Length || nuevoCarril >= conductor.hitZones.Length)
+        {
+            return;
+        }
+
         enRebote = true;
         fueGolpeada = false;
         missRegistrado = false;
@@ -136,6 +169,7 @@ public class NoteObject : MonoBehaviour
                 break;
         }
     }
+
     public void ReproducirEfectoGolpe()
     {
         if (prefabEfectoGolpe != null)
@@ -199,6 +233,8 @@ public class NoteObject : MonoBehaviour
 
     void ActualizarNotaCongelada()
     {
+        if (conductor == null) return;
+
         float beatsFromHit = beatOfThisNote - conductor.songPositionInBeats;
         float interpolationBase = 1f - (beatsFromHit / conductor.beatsAdvance);
 

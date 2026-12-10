@@ -3,6 +3,12 @@ using UnityEngine;
 public class BotonRitmo : MonoBehaviour
 {
     public KeyCode teclaAsignada;
+    public GameObject prefabRupturaNormal;
+    public GameObject prefabRupturaCambioCarril;
+    public GameObject prefabRupturaDobleGolpe;
+    public GameObject prefabRupturaDobleGolpeSegundo;
+    public GameObject prefabRupturaParryFever;
+
     private SpriteRenderer sr;
     public Color colorPresionado = new Color(0.5f, 0.5f, 0.5f, 1f);
     private Color colorOriginal;
@@ -24,6 +30,12 @@ public class BotonRitmo : MonoBehaviour
 
     void Update()
     {
+        if (notaActual != null && notaActual.conductor == null)
+        {
+            notaActual = null;
+            puedePresionar = false;
+        }
+
         if (Input.GetKeyDown(teclaAsignada))
         {
             if (sr != null) sr.color = colorPresionado;
@@ -51,6 +63,35 @@ public class BotonRitmo : MonoBehaviour
                     EvaluarTiempo(true);
                 }
             }
+        }
+    }
+
+    private GameObject ObtenerPrefabRuptura(TipoNota tipo, bool esSegundoGolpeDoble)
+    {
+        switch (tipo)
+        {
+            case TipoNota.CambioCarril:
+                return prefabRupturaCambioCarril != null ? prefabRupturaCambioCarril : prefabRupturaNormal;
+            case TipoNota.DobleGolpe:
+                if (esSegundoGolpeDoble)
+                {
+                    return prefabRupturaDobleGolpeSegundo != null ? prefabRupturaDobleGolpeSegundo : prefabRupturaDobleGolpe;
+                }
+                return prefabRupturaDobleGolpe != null ? prefabRupturaDobleGolpe : prefabRupturaNormal;
+            case TipoNota.ParryFever:
+                return prefabRupturaParryFever != null ? prefabRupturaParryFever : prefabRupturaNormal;
+            default:
+                return prefabRupturaNormal;
+        }
+    }
+
+    private void InstanciarRuptura(TipoNota tipo, Vector3 posicion, Vector3 escalaNota, bool esSegundoGolpeDoble = false)
+    {
+        GameObject prefabElegido = ObtenerPrefabRuptura(tipo, esSegundoGolpeDoble);
+        if (prefabElegido != null)
+        {
+            GameObject efecto = Instantiate(prefabElegido, posicion, Quaternion.identity);
+            efecto.transform.localScale = escalaNota;
         }
     }
 
@@ -85,11 +126,14 @@ public class BotonRitmo : MonoBehaviour
                 puntos = 250;
             }
 
+            Vector3 posicionGolpe = objetivo.transform.position;
+            Vector3 escalaActualNota = objetivo.transform.localScale;
+            TipoNota tipoParaRuptura = objetivo.tipoOriginal;
             objetivo.golpesRestantes--;
 
             if (objetivo.golpesRestantes > 0)
             {
-                if (objetivo.tipo == TipoNota.CambioCarril)
+                if (objetivo.tipo == TipoNota.CambioCarril && cond.hitZones != null && cond.hitZones.Length > 0)
                 {
                     int nuevoCarril = (objetivo.carrilActual + 1) % cond.hitZones.Length;
                     objetivo.ActivarRebote(nuevoCarril, 2f, 0.35f);
@@ -99,13 +143,18 @@ public class BotonRitmo : MonoBehaviour
                 }
                 else if (objetivo.tipo == TipoNota.DobleGolpe)
                 {
+                    Vector3 posRobotArriba = objetivo.PosicionRobotSuperior;
                     objetivo.RecibirPrimerGolpe();
+                    InstanciarRuptura(tipoParaRuptura, posRobotArriba, escalaActualNota, false);
                     cond.SumarPuntos(calificacion, puntos);
                 }
             }
             else
             {
                 objetivo.fueGolpeada = true;
+                bool esSegundoDoble = (tipoParaRuptura == TipoNota.DobleGolpe);
+                Vector3 posFinal = esSegundoDoble ? objetivo.PosicionRobotInferior : posicionGolpe;
+                InstanciarRuptura(tipoParaRuptura, posFinal, escalaActualNota, esSegundoDoble);
                 cond.SumarPuntos(calificacion, puntos);
                 puedePresionar = false;
                 notaActual = null;
@@ -125,7 +174,7 @@ public class BotonRitmo : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         NoteObject notaEntrante = collision.GetComponent<NoteObject>();
-        if (notaEntrante != null && !notaEntrante.fueGolpeada)
+        if (notaEntrante != null && !notaEntrante.fueGolpeada && notaEntrante.conductor != null)
         {
             puedePresionar = true;
             notaActual = notaEntrante;
