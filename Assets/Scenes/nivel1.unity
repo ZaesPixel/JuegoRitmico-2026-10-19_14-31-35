@@ -2896,9 +2896,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 933737842}
-        m_TargetAssemblyTypeName: Conductor, Assembly-CSharp
-        m_MethodName: ReanudarMusica
+      - m_Target: {fileID: 1089087273}
+        m_TargetAssemblyTypeName: PauseMenu, Assembly-CSharp
+        m_MethodName: Resume
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
